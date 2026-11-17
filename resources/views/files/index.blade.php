@@ -24,12 +24,12 @@
 </form>
 <div class="inv-summary"><span>@if(request()->filled('q') || request()->filled('section'))Found @else Total @endif<strong class="text-body">{{ $files->total() }}</strong> {{ \Illuminate\Support\Str::plural('file', $files->total()) }}</span></div>
 <table class="table table-sm bg-white align-middle">
-    <thead class="table-light"><tr><th>File title</th><th>File number</th><th>Shelf no</th><th>Section</th><th></th></tr></thead>
+    <thead class="table-light"><tr><th>File number</th><th>File title</th><th>Shelf no</th><th>Section</th><th></th></tr></thead>
     <tbody>
     @forelse($files as $f)
         <tr>
+            <td class="text-nowrap fw-semibold">{{ $f->file_no }}</td>
             <td>{{ $f->title }}</td>
-            <td class="text-nowrap">{{ $f->file_no }}</td>
             <td class="text-nowrap">{{ $f->shelf_no }}</td>
             <td>{{ $f->section }}</td>
             <td class="text-end text-nowrap">

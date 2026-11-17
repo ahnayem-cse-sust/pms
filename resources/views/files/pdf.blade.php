@@ -29,10 +29,10 @@
 </tr></table>
 
 <table class="data">
-    <thead><tr><th style="width:5%">#</th><th>File title</th><th style="width:17%">File number</th><th style="width:13%">Shelf no</th><th style="width:20%">Section</th></tr></thead>
+    <thead><tr><th style="width:5%">#</th><th style="width:17%">File number</th><th>File title</th><th style="width:13%">Shelf no</th><th style="width:20%">Section</th></tr></thead>
     <tbody>
     @forelse($files as $f)
-        <tr><td @if($loop->even) style="background:#f6f7fc" @endif>{{ $loop->iteration }}</td>@php $bg = $loop->even ? 'background:#f6f7fc' : ''; @endphp<td style="{{ $bg }}">{{ $f->title }}</td><td style="{{ $bg }}">{{ $f->file_no }}</td><td style="{{ $bg }}">{{ $f->shelf_no }}</td><td style="{{ $bg }}">{{ $f->section }}</td></tr>
+        <tr><td @if($loop->even) style="background:#f6f7fc" @endif>{{ $loop->iteration }}</td>@php $bg = $loop->even ? 'background:#f6f7fc' : ''; @endphp<td style="{{ $bg }}">{{ $f->file_no }}</td><td style="{{ $bg }}">{{ $f->title }}</td><td style="{{ $bg }}">{{ $f->shelf_no }}</td><td style="{{ $bg }}">{{ $f->section }}</td></tr>
     @empty
         <tr><td colspan="5" class="muted">No files found.</td></tr>
     @endforelse

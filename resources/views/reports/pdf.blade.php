@@ -57,19 +57,19 @@
 
 <div class="section"><h2>1. Requests by department</h2>
 <div class="hint">Which departments asked for help.</div>
-<table class="data"><thead><tr><th style="width:34%">Department</th><th class="r" style="width:12%">Requests</th><th class="r" style="width:10%">Share</th><th>&nbsp;</th></tr></thead><tbody>
+<table class="data"><thead><tr><th style="width:34%">Department</th><th class="r" style="text-align:right;width:12%">Requests</th><th class="r" style="text-align:right;width:10%">Share</th><th>&nbsp;</th></tr></thead><tbody>
 @forelse($byDept as $k => $v)<tr><td>{{ $k }}</td><td class="r"><strong>{{ $v }}</strong></td><td class="r muted">{{ $pct($v) }}</td><td style="padding-top:9px"><div class="bar"><div style="width:{{ $share($v) }}%"></div></div></td></tr>@empty<tr><td colspan="4" class="muted">No requests</td></tr>@endforelse
 </tbody></table></div>
 
 <div class="section"><h2>2. Requests by category</h2>
 <div class="hint">What kind of help was needed.</div>
-<table class="data"><thead><tr><th style="width:34%">Category</th><th class="r" style="width:12%">Requests</th><th class="r" style="width:10%">Share</th><th>&nbsp;</th></tr></thead><tbody>
+<table class="data"><thead><tr><th style="width:34%">Category</th><th class="r" style="text-align:right;width:12%">Requests</th><th class="r" style="text-align:right;width:10%">Share</th><th>&nbsp;</th></tr></thead><tbody>
 @forelse($byCat as $k => $v)<tr><td>{{ $k }}</td><td class="r"><strong>{{ $v }}</strong></td><td class="r muted">{{ $pct($v) }}</td><td style="padding-top:9px"><div class="bar"><div style="width:{{ $share($v) }}%"></div></div></td></tr>@empty<tr><td colspan="4" class="muted">No requests</td></tr>@endforelse
 </tbody></table></div>
 
 <div class="section"><h2>3. Work by IT team member</h2>
 <div class="hint">A task is any request the person worked on, as the main assignee or as a supporting member. This is a workload summary, not a performance score.@if($idle > 0) {{ $idle }} team {{ $idle === 1 ? 'member' : 'members' }} with no tasks this month {{ $idle === 1 ? 'is' : 'are' }} not listed.@endif</div>
-<table class="data"><thead><tr><th>IT team member</th><th class="r">Tasks</th><th class="r">Main assignee</th><th class="r">Supporting</th><th class="r">Completed</th><th class="r">Still pending</th></tr></thead><tbody>
+<table class="data"><thead><tr><th>IT team member</th><th class="r" style="text-align:right">Tasks</th><th class="r" style="text-align:right">Main assignee</th><th class="r" style="text-align:right">Supporting</th><th class="r" style="text-align:right">Completed</th><th class="r" style="text-align:right">Still pending</th></tr></thead><tbody>
 @forelse($active as $m)<tr><td>{{ $m->name }}</td><td class="r"><strong>{{ $m->tasks }}</strong></td><td class="r">{{ $m->primary }}</td><td class="r">{{ $m->supporting }}</td><td class="r">{{ $m->completed }}</td><td class="r">{{ $m->pending }}</td></tr>@empty<tr><td colspan="6" class="muted">No tasks this month.</td></tr>@endforelse
 </tbody></table></div>
 

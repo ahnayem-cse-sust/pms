@@ -19,7 +19,7 @@
         <div class="muted">Jamuna Oil PLC. &middot; MIS &amp; IT Department</div>
         <div class="muted">{{ $monthLabel }}</div></td>
 </tr></table>
-<table class="data"><thead><tr><th style="width:9%">Code</th><th>Equipment</th><th style="width:16%">Asset type</th><th class="r">Opening</th><th class="r">Received</th><th class="r">Returned</th><th class="r">Allocated</th>@if($showOther)<th class="r">Other</th>@endif<th class="r">Closing</th></tr></thead><tbody>
+<table class="data"><thead><tr><th style="width:9%">Code</th><th>Equipment</th><th style="width:16%">Asset type</th><th class="r" style="text-align:right">Opening</th><th class="r" style="text-align:right">Received</th><th class="r" style="text-align:right">Returned</th><th class="r" style="text-align:right">Allocated</th>@if($showOther)<th class="r" style="text-align:right">Other</th>@endif<th class="r" style="text-align:right">Closing</th></tr></thead><tbody>
 @forelse($rows as $x)
 @php $bg = $loop->even ? 'background:#f6f7fc' : ''; @endphp
 <tr><td style="{{ $bg }}">{{ $x->equipment->code }}</td><td style="{{ $bg }}">{{ $x->equipment->name }}</td><td style="{{ $bg }}">{{ $x->equipment->assetType->name ?? '—' }}</td>

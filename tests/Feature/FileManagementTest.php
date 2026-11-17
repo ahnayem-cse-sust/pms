@@ -62,6 +62,26 @@ class FileManagementTest extends TestCase
         $this->assertSame(1, DepartmentFile::count());
     }
 
+    public function test_the_file_number_stays_unique_even_with_extra_spaces_or_other_letter_case(): void
+    {
+        DepartmentFile::create($this->data());
+        foreach (['  F-001 ', 'f-001'] as $dup) {
+            $this->actingAs($this->officer())->post(route('files.store'), $this->data(['file_no' => $dup, 'title' => 'Other']))->assertSessionHasErrors('file_no');
+        }
+        $this->assertSame(1, DepartmentFile::count());
+
+        // editing a file may keep its own number
+        $f = DepartmentFile::first();
+        $this->actingAs($this->officer())->put(route('files.update', $f), $this->data(['title' => 'Renamed']))->assertSessionHasNoErrors();
+    }
+
+    public function test_the_list_is_in_file_number_order_with_the_file_number_first(): void
+    {
+        foreach (['F-10', 'F-2', 'F-1'] as $n) DepartmentFile::create($this->data(['file_no' => $n, 'title' => 'T '.$n]));
+
+        $this->actingAs($this->officer())->get(route('files.index'))->assertOk()->assertSeeInOrder(['File number', 'File title', 'F-1', 'F-2', 'F-10']);
+    }
+
     public function test_only_the_system_administrator_can_delete_a_file(): void
     {
         $f = DepartmentFile::create($this->data());

@@ -25,7 +25,7 @@
 </tr></table>
 
 @if($item)
-<table class="data"><thead><tr><th style="width:16%">Allocate ID</th><th style="width:14%">Date</th><th>Allocate to</th><th class="r" style="width:12%">Quantity</th><th style="width:22%">Reference</th></tr></thead><tbody>
+<table class="data"><thead><tr><th style="width:16%">Allocate ID</th><th style="width:14%">Date</th><th>Allocate to</th><th class="r" style="text-align:right;width:12%">Quantity</th><th style="width:22%">Reference</th></tr></thead><tbody>
 @forelse($records as $m)
 @php $bg = $loop->even ? 'background:#f6f7fc;' : ''; @endphp
 <tr><td style="{{ $bg }}"><strong>{{ $m->entry }}</strong></td><td style="{{ $bg }}">{{ $m->date->format('d M Y') }}</td><td style="{{ $bg }}">{{ $m->to }}</td><td class="r" style="{{ $bg }}">{{ $q($m->qty) }}</td><td style="{{ $bg }}">{{ $m->reference ?: '—' }}</td></tr>
@@ -35,7 +35,7 @@
 @if($records->count())<tr><td colspan="3"><strong>Total</strong></td><td class="r"><strong>{{ $q($records->sum('qty')) }}</strong></td><td></td></tr>@endif
 </tbody></table>
 @else
-<table class="data"><thead><tr><th style="width:4%">#</th><th style="width:9%">Equipment ID</th><th>Equipment</th><th style="width:14%">Category</th><th style="width:14%">Sub category</th><th class="r" style="width:8%">Allocated</th><th class="r" style="width:8%">Returned</th><th class="r" style="width:8%">Net out</th><th class="r" style="width:7%">Entries</th><th class="r" style="width:8%">Given to</th></tr></thead><tbody>
+<table class="data"><thead><tr><th style="width:4%">#</th><th style="width:9%">Equipment ID</th><th>Equipment</th><th style="width:14%">Category</th><th style="width:14%">Sub category</th><th class="r" style="text-align:right;width:8%">Allocated</th><th class="r" style="text-align:right;width:8%">Returned</th><th class="r" style="text-align:right;width:8%">Net out</th><th class="r" style="text-align:right;width:7%">Entries</th><th class="r" style="text-align:right;width:8%">Given to</th></tr></thead><tbody>
 @forelse($rows as $x)
 @php $bg = ! $detail && $loop->even ? 'background:#f6f7fc;' : ''; @endphp
 <tr class="{{ $detail ? 'item' : '' }}"><td style="{{ $bg }}" class="muted">{{ $loop->iteration }}</td><td style="{{ $bg }}">{{ $x->equipment->code }}</td><td style="{{ $bg }}">{{ $x->equipment->name }}@if(! $detail && ($x->equipment->brand || $x->equipment->model))<br><span class="muted">{{ trim($x->equipment->brand.' '.$x->equipment->model) }}</span>@endif</td><td style="{{ $bg }}">{{ $x->equipment->category->name ?? '—' }}</td><td style="{{ $bg }}">{{ $x->equipment->subcategory->name ?? '—' }}</td>
