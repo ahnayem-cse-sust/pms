@@ -39,6 +39,7 @@ Route::middleware('auth')->prefix('inventory')->name('inv.')->group(function () 
     Route::get('allocations/create', [I\AllocationController::class, 'create'])->middleware('can:inv.create')->name('allocations.create');
     Route::post('allocations', [I\AllocationController::class, 'store'])->middleware('can:inv.create')->name('allocations.store');
     Route::get('allocations/records', [I\AllocationController::class, 'entries'])->middleware('can:inv.view')->name('allocations.entries');
+    Route::get('allocations/holder/{holder}/pdf', [I\AllocationController::class, 'holderPdf'])->middleware('can:inv.view')->where('holder', '[EDO]-[0-9]+')->name('allocations.holder.pdf');
     Route::get('allocations/holder/{holder}', [I\AllocationController::class, 'holder'])->middleware('can:inv.view')->where('holder', '[EDO]-[0-9]+')->name('allocations.holder');
     Route::delete('allocations/{entry}', [I\AllocationController::class, 'destroy'])->middleware('can:inv.delete')->where('entry', '[A-Z]{2,3}-[0-9]+')->name('allocations.destroy');
     Route::get('allocations/{entry}/edit', [I\AllocationController::class, 'edit'])->middleware('can:inv.edit')->where('entry', '[A-Z]{2,3}-[0-9]+')->name('allocations.edit');

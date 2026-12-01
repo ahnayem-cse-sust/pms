@@ -159,4 +159,34 @@ class UserManagementTest extends TestCase
         $admin = $this->sysadmin();
         $this->actingAs($admin)->get(route('admin.users.permissions', $admin))->assertRedirect()->assertSessionHas('denied');
     }
+
+    public function test_staff_group_user_is_created_without_login_email_whatsapp_or_roles(): void
+    {
+        $base = ['name' => 'Rahim Uddin', 'employee_id' => 'S-100', 'department_id' => \App\Models\Department::value('id'),
+            'designation_id' => \App\Models\Designation::value('id'), 'location_id' => \App\Models\Location::value('id')];
+        foreach (['staff_group_1', 'staff_group_2'] as $k => $type) {
+            $this->actingAs($this->sysadmin())->post(route('admin.users.store'), array_merge($base, ['user_type' => $type, 'employee_id' => 'S-10'.$k]))
+                ->assertSessionHasNoErrors()->assertRedirect(route('admin.users.index'));
+        }
+        $u = User::where('employee_id', 'S-100')->firstOrFail();
+        $this->assertSame('staff_group_1', $u->user_type);
+        $this->assertNull($u->email);
+        $this->assertNull($u->password);
+        $this->assertCount(0, $u->roles);
+        $this->assertFalse($u->canLogin());
+        $this->assertSame(2, User::whereNull('email')->count());   // several people without an email are allowed
+    }
+
+    public function test_management_user_still_needs_email_password_and_role(): void
+    {
+        $this->actingAs($this->sysadmin())->post(route('admin.users.store'), ['user_type' => 'management', 'name' => 'X'])
+            ->assertSessionHasErrors(['email', 'password', 'role_ids', 'whatsapp']);
+    }
+
+    public function test_staff_group_user_cannot_sign_in(): void
+    {
+        $u = User::create(['name' => 'No Login', 'user_type' => 'staff_group_2', 'email' => 'nologin@example.com', 'password' => 'Secret#12345', 'is_active' => true]);
+        $this->post(route('login'), ['email' => 'nologin@example.com', 'password' => 'Secret#12345'])->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
 }

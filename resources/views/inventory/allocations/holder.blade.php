@@ -3,6 +3,7 @@
 @section('content')
 <div class="d-flex flex-wrap gap-2 mb-3">
     <a href="{{ route('inv.allocations.index') }}" class="btn btn-outline-secondary inv-back"><x-icon name="arrow-left" :size="15"/> Who has what</a>
+    @can('inv.view')<a href="{{ route('inv.allocations.holder.pdf', $holderId) }}" class="btn btn-outline-secondary ms-auto"><x-icon name="download" :size="15"/> PDF</a>@endcan
 </div>
 <div class="card">
     <div class="inv-hero">

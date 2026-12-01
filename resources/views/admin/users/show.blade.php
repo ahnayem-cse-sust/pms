@@ -23,7 +23,8 @@
             <div class="inv-hero-title">{{ $user->name }}@if($user->is_department_head) <span class="badge text-bg-info align-middle">Head</span>@endif @if($isSelf)<span class="badge text-bg-light align-middle border">You</span>@endif</div>
             <div class="ud-role">{{ $user->designation->name ?? 'No designation' }}@if($user->department) · {{ $user->department->name }}@endif</div>
             <div class="ud-chips">
-                <a href="mailto:{{ $user->email }}" class="ud-chip"><x-icon name="inbox" :size="14"/> {{ $user->email }}</a>
+                <span class="ud-chip"><x-icon name="users" :size="14"/> {{ $user->type_label }}</span>
+                @if($user->email)<a href="mailto:{{ $user->email }}" class="ud-chip"><x-icon name="inbox" :size="14"/> {{ $user->email }}</a>@endif
                 @if($phone)<a href="tel:{{ $phone }}" class="ud-chip"><x-icon name="user" :size="14"/> {{ $user->whatsapp }}</a>@endif
             </div>
         </div>
@@ -39,7 +40,7 @@
             <h3><span class="ud-ic ud-ic-a"><x-icon name="user" :size="14"/></span>Contact</h3>
             <dl class="detail-list">
                 <div><dt>Employee ID</dt><dd>{{ $user->employee_id ?: '—' }}</dd></div>
-                <div><dt>Email</dt><dd><a href="mailto:{{ $user->email }}" class="text-decoration-none">{{ $user->email }}</a></dd></div>
+                <div><dt>Email</dt><dd>@if($user->email)<a href="mailto:{{ $user->email }}" class="text-decoration-none">{{ $user->email }}</a>@else — @endif</dd></div>
                 <div><dt>WhatsApp</dt><dd>@if($phone)<a href="tel:{{ $phone }}" class="text-decoration-none">{{ $user->whatsapp }}</a>@else — @endif</dd></div>
             </dl>
         </section>
@@ -57,6 +58,7 @@
         <section class="ud-panel">
             <h3><span class="ud-ic ud-ic-c"><x-icon name="shield" :size="14"/></span>Access &amp; activity</h3>
             <dl class="detail-list">
+                <div><dt>Type</dt><dd>{{ $user->type_label }}@unless($user->canLogin()) <span class="text-muted small">· record only, no login</span>@endunless</dd></div>
                 <div><dt>Roles</dt><dd>
                     @forelse($roleNames as $rn)<span class="pill pill-primary ms-1">{{ $rn }}</span>@empty — @endforelse
                     @if($user->hasCustomPermissions())<span class="pill pill-warning ms-1" title="Has individual permissions">+ custom</span>@endif
@@ -72,6 +74,7 @@
     </div>
 </div>
 
+@if($user->canLogin())
 @php
     $all = collect($permGroups)->flatten(1);
     $nAllowed = $all->where(1, true)->count();
@@ -113,6 +116,7 @@
         @if($user->isRole('admin'))<div class="text-muted small mt-2">A System Administrator always has the full permissions of the role.</div>@endif
     </div>
 </div>
+@endif
 @push('scripts')
 <script>
 (function () {

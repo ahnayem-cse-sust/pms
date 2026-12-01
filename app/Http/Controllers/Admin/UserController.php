@@ -38,14 +38,20 @@ class UserController extends Controller
 
     public function store(Request $r)
     {
-        $d = $r->validate($this->rules() + [
+        $login = $this->isLoginType($r);
+        $d = $r->validate($this->rules(null, $login) + ($login ? [
             'password' => array_merge(['required', 'confirmed'], $this->passwordRule()),
-        ], $this->messages());
-        $this->guardRoleIds($d['role_ids']);
-        $d['password_changed_at'] = now();
-        $roleIds = $d['role_ids'];
+        ] : []), $this->messages());
+        $roleIds = [];
+        if ($login) {
+            $this->guardRoleIds($d['role_ids']);
+            $d['password_changed_at'] = now();
+            $roleIds = $d['role_ids'];
+        }
         unset($d['role_ids']);
-        $user = User::create($d + ['is_active' => $r->boolean('is_active'), 'is_department_head' => $r->boolean('is_department_head'), 'show_in_attendance' => $r->boolean('show_in_attendance')]);
+        $d['email'] = filled($d['email'] ?? null) ? $d['email'] : null;
+        $d['whatsapp'] = filled($d['whatsapp'] ?? null) ? $d['whatsapp'] : null;
+        $user = User::create($d + ['is_active' => $login ? $r->boolean('is_active') : true, 'is_department_head' => $r->boolean('is_department_head'), 'show_in_attendance' => $login && $r->boolean('show_in_attendance')]);
         $user->roles()->sync($roleIds);
         AuditLog::record('user.created', $user, null, collect($d)->except('password')->all() + ['role_ids' => $roleIds]);
         return redirect()->route('admin.users.index')->with('ok', 'User created.');
@@ -134,18 +140,31 @@ class UserController extends Controller
             // Everyone else keeps their own roles as they are.
             $r->merge(['role_ids' => $user->roles->pluck('id')->all()]);
         }
-        $d = $r->validate($this->rules($user) + [
-            'password' => array_merge(['nullable', 'confirmed'], $this->passwordRule()),
-        ], $this->messages());
-        $this->guardRoleIds($d['role_ids']);
-        if (blank($d['password'] ?? null)) {
+        $login = $this->isLoginType($r);
+        if ($self && ! $login) {
+            throw ValidationException::withMessages(['user_type' => 'You cannot change your own account to a Staff Group.']);
+        }
+        $d = $r->validate($this->rules($user, $login) + ($login ? [
+            'password' => array_merge([$user->password ? 'nullable' : 'required', 'confirmed'], $this->passwordRule()),
+        ] : []), $this->messages());
+        if ($login) $this->guardRoleIds($d['role_ids']);
+        $d['email'] = filled($d['email'] ?? null) ? $d['email'] : null;
+        $d['whatsapp'] = filled($d['whatsapp'] ?? null) ? $d['whatsapp'] : null;
+        if (! $login) {
+            // A Staff Group record has no sign-in: drop password and roles.
+            $d['password'] = null;
+            $d['role_ids'] = [];
+        }
+        if (! $login) {
+            // nothing to keep
+        } elseif (blank($d['password'] ?? null)) {
             unset($d['password']);
         } else {
             $d['password_changed_at'] = now();
         }
-        $d['is_active'] = $r->boolean('is_active');
+        $d['is_active'] = $login ? $r->boolean('is_active') : true;
         $d['is_department_head'] = $r->boolean('is_department_head');
-        $d['show_in_attendance'] = $r->boolean('show_in_attendance');
+        $d['show_in_attendance'] = $login && $r->boolean('show_in_attendance');
 
         // Nobody can deactivate their own account.
         if ($self) {
@@ -261,16 +280,27 @@ class UserController extends Controller
     }
 
     /** Every field is mandatory when creating a user; when editing, older users may have blanks. */
-    protected function rules(?User $user = null): array
+    protected function isLoginType(Request $r): bool
+    {
+        // a request without a type is a Management user (as before)
+        $r->merge(['user_type' => $r->input('user_type') ?: 'management']);
+
+        return $r->input('user_type', 'management') === 'management';
+    }
+
+    protected function rules(?User $user = null, bool $login = true): array
     {
         $req = $user ? 'nullable' : 'required';
+        // Staff Group 1 / 2: email and WhatsApp are optional and nobody signs in, so no roles.
+        $contact = $login ? $req : 'nullable';
 
         return [
+            'user_type' => ['required', Rule::in(array_keys(User::TYPES))],
             'name' => 'required|string|max:150',
-            'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($user?->id)],
+            'email' => [$login ? 'required' : 'nullable', 'email', Rule::unique('users', 'email')->ignore($user?->id)],
             'employee_id' => [$req, 'string', 'max:30', Rule::unique('users', 'employee_id')->ignore($user?->id)],
-            'whatsapp' => [$req, 'string', 'max:30', 'regex:/^\+?[0-9][0-9\s\-]{6,19}$/'],
-            'role_ids' => 'required|array|min:1',
+            'whatsapp' => [$contact, 'string', 'max:30', 'regex:/^\+?[0-9][0-9\s\-]{6,19}$/'],
+            'role_ids' => $login ? 'required|array|min:1' : 'nullable|array',
             'role_ids.*' => 'exists:roles,id',
             'department_id' => [$req, 'exists:departments,id'],
             'designation_id' => [$req, 'exists:designations,id'],

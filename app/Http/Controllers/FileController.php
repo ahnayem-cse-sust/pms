@@ -107,7 +107,13 @@ class FileController extends Controller
         if (is_string($r->file_no)) $r->merge(['file_no' => preg_replace('/\s+/u', ' ', $r->file_no)]);
 
         $d = $r->validate([
-            'file_no' => ['required', 'string', 'max:50', Rule::unique('department_files', 'file_no')->ignore($file?->id)],
+            'file_no' => ['required', 'string', 'max:50', Rule::unique('department_files', 'file_no')->ignore($file?->id),
+                // case-insensitive on every database ("f-001" is the same file number as "F-001")
+                function ($attr, $value, $fail) use ($file) {
+                    $q = DepartmentFile::whereRaw('LOWER(file_no) = ?', [mb_strtolower((string) $value)]);
+                    if ($file) $q->where('id', '!=', $file->id);
+                    if ($q->exists()) $fail('A file with this file number already exists.');
+                }],
             'title' => 'required|string|max:255',
             'shelf_no' => 'required|string|max:50',
             'section' => 'required|string|max:150',

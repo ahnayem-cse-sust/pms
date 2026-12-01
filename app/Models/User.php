@@ -10,10 +10,12 @@ class User extends Authenticatable
     use Notifiable;
 
     protected $fillable = [
-        'name', 'email', 'password', 'employee_id', 'department_id', 'designation_id',
+        'name', 'user_type', 'email', 'password', 'employee_id', 'department_id', 'designation_id',
         'location_id', 'whatsapp', 'avatar_path', 'is_active', 'is_department_head', 'show_in_attendance',
         'extra_permissions', 'denied_permissions', 'failed_logins', 'locked_until', 'last_login_at', 'last_login_ip', 'password_changed_at',
     ];
+
+    public const TYPES = ['management' => 'Management', 'staff_group_1' => 'Staff Group 1', 'staff_group_2' => 'Staff Group 2'];
 
     protected $hidden = ['password', 'remember_token'];
 
@@ -40,6 +42,17 @@ class User extends Authenticatable
             'last_login_at' => 'datetime',
             'password_changed_at' => 'datetime',
         ];
+    }
+
+    /** Only Management users have a sign-in; Staff Group 1 / 2 are records of people (organisation + personal information). */
+    public function canLogin(): bool
+    {
+        return ($this->user_type ?? 'management') === 'management';
+    }
+
+    public function getTypeLabelAttribute(): string
+    {
+        return self::TYPES[$this->user_type ?? 'management'] ?? 'Management';
     }
 
     public function roles() { return $this->belongsToMany(Role::class); }

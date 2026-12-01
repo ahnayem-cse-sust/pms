@@ -66,6 +66,30 @@ class AllocationController extends InvController
         return view('inventory.allocations.index', ['rows' => $rows, 'equipment' => $this->equipment(), 'people' => $this->people(), 'departments' => $this->departments(), 'offices' => $this->offices($r->section_id), 'tabCounts' => $this->tabCounts($all)]);
     }
 
+    /** PDF of one holder's current equipment (employee, department or office). */
+    public function holderPdf(string $holder)
+    {
+        [$kind, $id] = array_pad(explode('-', $holder, 2), 2, null);
+        abort_unless(in_array($kind, ['E', 'D', 'O'], true) && ctype_digit((string) $id), 404);
+        $who = match ($kind) { 'E' => User::with(['department', 'designation'])->findOrFail($id), 'O' => Section::with('department')->findOrFail($id), default => Department::findOrFail($id) };
+        $rows = $this->holdings(fn ($q) => match ($kind) {
+            'E' => $q->where('holder_type', 'EMPLOYEE')->where('holder_user_id', $id),
+            'O' => $q->where('holder_type', 'OFFICE')->where('holder_section_id', $id),
+            default => $q->where('holder_type', 'DEPARTMENT')->where('holder_department_id', $id),
+        });
+        $d = ['who' => $who, 'kind' => $kind, 'rows' => $rows, 'generatedBy' => auth()->user()->name, 'generatedAt' => now()];
+        $name = 'Equipment-held_'.\Illuminate\Support\Str::slug($who->name).'_'.now()->format('Y-m-d').'.pdf';
+
+        if (\App\Support\BanglaPdf::available()) {
+            $html = view('inventory.allocations.holder-pdf', $d + ['mpdf' => true])->render();
+            $foot = '<div style="text-align:center;font-size:8pt;color:#6a7389">Generated '.$d['generatedAt']->format('d M Y h:i A').' (GMT+6) by '.e($d['generatedBy']).' &middot; Page {PAGENO} of {nbpg}</div>';
+
+            return response(\App\Support\BanglaPdf::render($html, $foot, ['format' => 'A4']), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'attachment; filename="'.$name.'"']);
+        }
+
+        return Pdf::loadView('inventory.allocations.holder-pdf', $d + ['mpdf' => false])->setPaper('a4', 'portrait')->download($name);
+    }
+
     /** One holder (employee, department or office) with everything they currently hold; equipment is shown here and returned from here. */
     public function holder(string $holder)
     {

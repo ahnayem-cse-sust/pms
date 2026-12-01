@@ -6,13 +6,13 @@
     $activeFilters = collect(request()->only(['q', 'equipment_id', 'user_id', 'department_id', 'section_id']))->filter(fn ($v) => $v !== null && $v !== '')->count();
     $groups = $rows->groupBy(fn ($x) => $x->holder_key);
 @endphp
-<div class="card inv-panel mb-3"><div class="filter-card">@include('inventory.allocations._tabs', ['csvRoute' => 'inv.allocations.index', 'counts' => $tabCounts])
+<div class="card inv-panel inv-panel-open mb-3"><div class="filter-card">@include('inventory.allocations._tabs', ['csvRoute' => 'inv.allocations.index', 'counts' => $tabCounts])
 <form method="GET"><div class="filter-body"><div class="row g-2 align-items-end">
     <div class="col-12 col-md-6 col-xl-3"><label class="form-label">Search</label><div class="input-icon"><x-icon name="search" :size="15"/><input name="q" value="{{ request('q') }}" class="form-control" placeholder="Person, department, office, equipment, asset ID"></div></div>
-    <div class="col-12 col-md-6 col-xl-3"><label class="form-label">Equipment</label><select name="equipment_id" class="form-select"><option value="">All</option>@foreach($equipment as $p)<option value="{{ $p->id }}" @selected(request('equipment_id') == $p->id)>{{ $p->name }} ({{ $p->code }})</option>@endforeach</select></div>
-    <div class="col-6 col-xl-2"><label class="form-label">Employee</label><select name="user_id" class="form-select"><option value="">All</option>@foreach($people as $p)<option value="{{ $p->id }}" @selected(request('user_id') == $p->id)>{{ $p->name }}@if($p->employee_id) ({{ $p->employee_id }})@endif</option>@endforeach</select></div>
-    <div class="col-6 col-xl-2"><label class="form-label">Department</label><select name="department_id" class="form-select"><option value="">All</option>@foreach($departments as $d)<option value="{{ $d->id }}" @selected(request('department_id') == $d->id)>{{ $d->name }}</option>@endforeach</select></div>
-    <div class="col-6 col-xl-2"><label class="form-label">Office</label><select name="section_id" class="form-select"><option value="">All</option>@foreach($offices as $o)<option value="{{ $o->id }}" @selected(request('section_id') == $o->id)>{{ $o->name }}@if($o->department) ({{ $o->department->name }})@endif</option>@endforeach</select></div>
+    <div class="col-12 col-md-6 col-xl-3"><label class="form-label">Equipment</label><select name="equipment_id" class="form-select" data-ss="All" data-ss-clear="1"><option value="">All</option>@foreach($equipment as $p)<option value="{{ $p->id }}" @selected(request('equipment_id') == $p->id)>{{ $p->name }} ({{ $p->code }})</option>@endforeach</select></div>
+    <div class="col-6 col-xl-2"><label class="form-label">Employee</label><select name="user_id" class="form-select" data-ss="All" data-ss-clear="1"><option value="">All</option>@foreach($people as $p)<option value="{{ $p->id }}" @selected(request('user_id') == $p->id)>{{ $p->name }}@if($p->employee_id) ({{ $p->employee_id }})@endif</option>@endforeach</select></div>
+    <div class="col-6 col-xl-2"><label class="form-label">Department</label><select name="department_id" class="form-select" data-ss="All" data-ss-clear="1"><option value="">All</option>@foreach($departments as $d)<option value="{{ $d->id }}" @selected(request('department_id') == $d->id)>{{ $d->name }}</option>@endforeach</select></div>
+    <div class="col-6 col-xl-2"><label class="form-label">Office</label><select name="section_id" class="form-select" data-ss="All" data-ss-clear="1"><option value="">All</option>@foreach($offices as $o)<option value="{{ $o->id }}" @selected(request('section_id') == $o->id)>{{ $o->name }}@if($o->department) ({{ $o->department->name }})@endif</option>@endforeach</select></div>
     <div class="col-12 filter-btns"><div class="fb-main"><button class="btn btn-primary"><x-icon name="search" :size="15"/> Search</button><a href="{{ url()->current() }}" class="btn btn-outline-secondary">Reset @if($activeFilters)<span class="filter-count">{{ $activeFilters }}</span>@endif</a></div></div>
 </div></div></form>
 @include('inventory._intro', ['text' => 'Who currently holds what: everything allocated and not yet returned, grouped by employee, department or office.', 'tip' => 'Open a holder to see their equipment.'])
@@ -39,4 +39,11 @@
 @endforelse</tbody></table></div></div>
 </div>
 @include('inventory._rowlink')
+@push('scripts')
+<script src="{{ asset('js/searchable-select.js') }}"></script>
+<script>
+// type to search the equipment, employee, department and office lists (the real <select> still submits the form)
+document.querySelectorAll('select[data-ss]').forEach(function (s) { searchableSelect(s, s.dataset.ss); });
+</script>
+@endpush
 @endsection

@@ -29,7 +29,7 @@ class AuthController extends Controller
             return back()->withErrors(['email' => "Account locked. Try again after {$user->locked_until->format('h:i A')}."])->onlyInput('email');
         }
 
-        if ($user && $user->is_active && Auth::attempt($cred)) {
+        if ($user && $user->is_active && $user->canLogin() && Auth::attempt($cred)) {
             $request->session()->regenerate();
             $user->update(['failed_logins' => 0, 'locked_until' => null, 'last_login_at' => now(), 'last_login_ip' => $request->ip()]);
             $this->record($user, $cred['email'], true, $request);

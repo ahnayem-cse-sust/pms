@@ -123,7 +123,7 @@
                 <div class="col-md-6 d-flex">
                     <div class="nr-tip" :class="{ ok: catNote }">
                         <b v-text="catNote ? 'Category filled in' : 'Tip'"></b>
-                        <span v-text="catNote || 'Not sure which category? Search the sub-category list by typing and the category is filled in for you.'"></span>
+                        <span v-text="catNote || 'Pick a category and the sub-category list shows only its options. Not sure which category? Leave it empty, search the sub-category list by typing and the category is filled in for you.'"></span>
                     </div>
                 </div>
                 <div class="col-12">
@@ -261,9 +261,10 @@ const app = Vue.createApp({
             });
             return list;
         },
-        // every sub-category is always listed; its category is shown beside it and searchable
+        // a chosen category narrows the list to its own sub-categories; with no category chosen every sub-category is listed (its category shown beside it, searchable)
         subOptions() {
-            return this.allSubs.map(function (s) {
+            var cat = this.category;
+            return this.allSubs.filter(function (s) { return !cat || String(s.catId) === String(cat); }).map(function (s) {
                 return { id: String(s.id), label: s.name, sub: s.catName, hay: (s.name + ' ' + s.catName).toLowerCase() };
             });
         }

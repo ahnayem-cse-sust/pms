@@ -244,3 +244,9 @@ Tracks physical department files: file title, file number (unique), shelf no and
 **Location.** The allocation form no longer asks for a Location (it briefly required one for department allocations, as Depot/Section, then Station). Entries that already have one keep it and show it on the entry page and the handover PDF.
 
 **Allocate to an office.** *Allocate to* on the allocation form now offers **Employee**, **Department** and **Office** (the active offices from *Configuration → Offices*, shown with their department). An office is a holder like an employee or department: it appears in *Who has what*, has its own holder page, can return items on *Receive Item* (*Office (return)*), and can be filtered in the allocation records and receives. Run `php artisan migrate` (migration `000044` adds `holder_section_id` to `inv_movements`).
+
+## User types (Management / Staff Group 1 / Staff Group 2)
+
+The user form starts with a **Type**. *Management* is the normal user (email, roles, password, sign-in) and the form is unchanged. *Staff Group 1* and *Staff Group 2* are records of people only: just Personal information and Organisation are filled in, **no login, roles or password are created**, and email and WhatsApp are optional. Staff Group people can still be picked as requesters or holders; they cannot sign in (also blocked if an email and password somehow exist). A user's type can be changed on the edit screen (changing to Management asks for roles and a password; changing to a Staff Group removes the password and roles). Existing users become Management. Run `php artisan migrate` (adds `users.user_type` and makes `email` and `password` optional).
+
+**Allocations – Who has what:** the Equipment, Employee, Department and Office filters are searchable pickers. Each holder's page has a **PDF** button listing what they currently hold.

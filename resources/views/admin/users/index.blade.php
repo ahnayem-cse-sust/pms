@@ -28,23 +28,25 @@
 </form>
 <div class="inv-summary"><span>@if(request()->hasAny(['q', 'department_id', 'role_id']) && collect(request()->only(['q', 'department_id', 'role_id']))->filter()->isNotEmpty())Found @else Total @endif<strong class="text-body">{{ $users->total() }}</strong> {{ \Illuminate\Support\Str::plural('user', $users->total()) }}</span></div>
 <table class="table table-sm bg-white align-middle">
-    <thead class="table-light"><tr><th>Employee ID</th><th>Name</th><th>Designation</th><th>Email</th><th>Status</th><th></th></tr></thead>
+    <thead class="table-light"><tr><th>Employee ID</th><th>Name</th><th>Designation</th><th>Type</th><th>Email</th><th>Status</th><th></th></tr></thead>
     <tbody>
     @forelse($users as $u)
         <tr class="row-link" data-href="{{ route('admin.users.show', $u) }}">
             <td class="text-nowrap">{{ $u->employee_id }}</td>
             <td><a href="{{ route('admin.users.show', $u) }}" class="ticket-link">{{ $u->name }}</a>@if($u->is_department_head) <span class="badge text-bg-info">Head</span>@endif</td>
             <td>{{ $u->designation?->name }}</td>
-            <td>{{ $u->email }}</td>
+            <td><span class="badge text-bg-{{ $u->canLogin() ? 'primary' : 'secondary' }}">{{ $u->type_label }}</span></td>
+            <td>{{ $u->email ?: '—' }}</td>
             <td>
-                @if(! $u->is_active)<span class="badge text-bg-secondary">Disabled</span>
+                @if(! $u->canLogin())<span class="badge text-bg-light border">No login</span>
+                @elseif(! $u->is_active)<span class="badge text-bg-secondary">Disabled</span>
                 @elseif($u->locked_until && $u->locked_until->isFuture())<span class="badge text-bg-danger">Locked</span>
                 @else<span class="badge text-bg-success">Active</span>@endif
             </td>
             <td class="text-end"><a href="{{ route('admin.users.show', $u) }}" class="btn btn-sm btn-outline-primary"><x-icon name="eye" :size="14"/> View</a></td>
         </tr>
     @empty
-        <tr><td colspan="6" class="text-center text-muted py-4">No users found.</td></tr>
+        <tr><td colspan="7" class="text-center text-muted py-4">No users found.</td></tr>
     @endforelse
     </tbody>
 </table>
