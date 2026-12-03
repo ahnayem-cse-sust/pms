@@ -26,9 +26,10 @@ class UserController extends Controller
                 ->orWhere('email', 'like', "%$s%")->orWhere('employee_id', 'like', "%$s%")
                 ->orWhereHas('designation', fn ($d) => $d->where('name', 'like', "%$s%"))))
             ->when($r->department_id, fn ($q, $v) => $q->where('department_id', $v))
+            ->when(in_array($r->user_type, array_keys(User::TYPES), true), fn ($q) => $q->where('user_type', $r->user_type))
             ->when($r->role_id, fn ($q, $v) => $q->whereHas('roles', fn ($x) => $x->where('roles.id', $v)))
             ->orderBy('name')->paginate(25)->withQueryString();
-        return view('admin.users.index', ['users' => $users, 'roles' => Role::orderBy('name')->get(), 'departments' => \App\Models\Department::orderBy('name')->get(['id', 'name'])]);
+        return view('admin.users.index', ['typeCounts' => User::selectRaw('user_type, COUNT(*) as n')->groupBy('user_type')->pluck('n', 'user_type'), 'users' => $users, 'roles' => Role::orderBy('name')->get(), 'departments' => \App\Models\Department::orderBy('name')->get(['id', 'name'])]);
     }
 
     public function create()
